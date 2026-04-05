@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Modulation Visualizer ⚡</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(to right, #1e3c72, #2a5298);
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 15px;
+      width: 80%;
+      margin: auto;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-bottom: 10px;
+    }
+
+    label {
+      font-weight: bold;
+    }
+
+    input[type=range] {
+      width: 200px;
+    }
+
+    .controls {
+      margin: 15px 0;
+    }
+
+    .info {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>⚡ Digital Modulation Visualizer ⚡</h2>
+<p>Explore how signals change with frequency (𝑓), phase (φ), and amplitude 📡</p>
+
+<!-- Modulation -->
+<div class="controls">
+<label>📶 Modulation Type:</label>
+<select id="modType" onchange="updateSignal()">
+  <option value="ASK">ASK (Amplitude Shift Keying)</option>
+  <option value="FSK">FSK (Frequency Shift Keying)</option>
+  <option value="PSK">PSK (Phase Shift Keying)</option>
+</select>
+</div>
+
+<!-- Bitrate -->
+<div class="controls">
+<label>🔢 Bit Rate:</label><br>
+<input type="range" id="bitrate" min="1" max="10" value="5" onchange="updateSignal()">
+<br>
+<span id="bitrateVal">5</span> bits/sec
+</div>
+
+<!-- Frequency -->
+<div class="controls">
+<label>🎚 Carrier Frequency (𝑓):</label><br>
+<input type="range" id="freq" min="1" max="20" value="5" onchange="updateSignal()">
+<br>
+<span id="freqVal">5</span> Hz
+</div>
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<div class="info">
+<p>📘 Signal Equation: <b>s(t) = A sin(2π𝑓t + φ)</b></p>
+<p>🔍 ASK → Amplitude changes | FSK → Frequency changes | PSK → Phase shifts (π)</p>
+</div>
+
+</div>
+
+<script>
+let chart;
+
+function generateSignal(type, bitrate, freq) {
+  let data = [];
+  let labels = [];
+  let t = 0;
+
+  for (let i = 0; i < 50; i++) {
+    let bit = Math.random() > 0.5 ? 1 : 0;
+
+    for (let j = 0; j < 20; j++) {
+      let value;
+
+      if (type === "ASK") {
+        value = bit * Math.sin(2 * Math.PI * freq * t);
+      } 
+      else if (type === "FSK") {
+        let f = bit ? freq : freq / 2;
+        value = Math.sin(2 * Math.PI * f * t);
+      } 
+      else if (type === "PSK") {
+        value = Math.sin(2 * Math.PI * freq * t + (bit ? 0 : Math.PI));
+      }
+
+      data.push(value);
+      labels.push(t.toFixed(2));
+      t += 0.02;
+    }
+  }
+
+  return { labels, data };
+}
+
+function updateSignal() {
+  let type = document.getElementById("modType").value;
+  let bitrate = document.getElementById("bitrate").value;
+  let freq = document.getElementById("freq").value;
+
+  document.getElementById("bitrateVal").innerText = bitrate;
+  document.getElementById("freqVal").innerText = freq;
+
+  let result = generateSignal(type, bitrate, freq);
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: 'line',
+    data: {
+      labels: result.labels,
+      datasets: [{
+        label: type + " Signal 📡",
+        data: result.data,
+        borderWidth: 2,
+        fill: false
+      }]
+    },
+    options: {
+      plugins: {
+        legend: {
+          labels: { color: "white" }
+        }
+      },
+      scales: {
+        x: {
+          title: { display: true, text: "Time (s)", color: "white" },
+          ticks: { color: "white" }
+        },
+        y: {
+          title: { display: true, text: "Amplitude", color: "white" },
+          ticks: { color: "white" }
+        }
+      }
+    }
+  });
+}
+
+updateSignal();
+</script>
+
+</body>
+</html>
